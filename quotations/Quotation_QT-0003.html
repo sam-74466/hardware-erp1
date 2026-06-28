@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quotation QT-0003</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #0F172A;
+    color: #F1F5F9;
+    padding: 40px 24px;
+    min-height: 100vh;
+  }
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    background: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #0F172A 0%, #1a2540 100%);
+    padding: 36px 40px 28px;
+    border-bottom: 2px solid #F97316;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .brand-logo {
+    width: 52px; height: 52px;
+    background: #F97316;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    margin-bottom: 10px;
+    line-height: 52px;
+    text-align: center;
+  }
+  .company-name {
+    font-size: 26px;
+    font-weight: 800;
+    color: #F1F5F9;
+    letter-spacing: 0.5px;
+  }
+  .company-name span { color: #F97316; }
+  .company-sub {
+    color: #94A3B8;
+    font-size: 12px;
+    margin-top: 4px;
+    line-height: 1.6;
+  }
+  .qt-badge {
+    text-align: right;
+  }
+  .qt-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #F97316;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .qt-no {
+    font-size: 28px;
+    font-weight: 800;
+    color: #F1F5F9;
+    letter-spacing: 1px;
+  }
+  .qt-date {
+    font-size: 12px;
+    color: #94A3B8;
+    margin-top: 6px;
+  }
+  .status-badge {
+    display: inline-block;
+    background: #22C55E22;
+    color: #22C55E;
+    border: 1px solid #22C55E;
+    border-radius: 20px;
+    padding: 3px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  /* ── Info strip ── */
+  .info-strip {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid #334155;
+  }
+  .info-card {
+    flex: 1;
+    padding: 20px 28px;
+    border-right: 1px solid #334155;
+  }
+  .info-card:last-child { border-right: none; }
+  .info-title {
+    font-size: 9px;
+    font-weight: 700;
+    color: #F97316;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .info-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #F1F5F9;
+    margin-bottom: 4px;
+  }
+  .info-sub {
+    font-size: 12px;
+    color: #94A3B8;
+    line-height: 1.6;
+  }
+  .info-sub a { color: #38BDF8; text-decoration: none; }
+
+  /* ── Table ── */
+  .table-wrap {
+    padding: 28px 32px;
+  }
+  .table-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: #94A3B8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  table.items {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  table.items thead tr {
+    background: linear-gradient(90deg, #F9731622, #38BDF811);
+    border-bottom: 2px solid #F97316;
+  }
+  table.items thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    color: #F97316;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  table.items thead th.right { text-align: right; }
+  table.items tbody tr {
+    border-bottom: 1px solid #334155;
+    transition: background 0.2s;
+  }
+  table.items tbody tr:hover { background: #0F172A88; }
+  table.items td {
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #F1F5F9;
+    vertical-align: middle;
+  }
+  table.items td.right { text-align: right; }
+  .product-cell { font-weight: 600; }
+  .product-hsn  { font-size: 11px; color: #94A3B8; margin-top: 2px; }
+
+  /* ── Totals ── */
+  .totals-section {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .totals-box {
+    width: 300px;
+    background: #0F172A;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .totals-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-bottom: 1px solid #334155;
+    font-size: 13px;
+    color: #94A3B8;
+  }
+  .totals-row:last-child { border-bottom: none; }
+  .totals-row.grand {
+    background: linear-gradient(90deg, #F9731633, #38BDF822);
+    padding: 14px 18px;
+  }
+  .totals-row.grand .label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #F97316;
+  }
+  .totals-row.grand .value {
+    font-size: 18px;
+    font-weight: 800;
+    color: #38BDF8;
+  }
+  .totals-row .label { color: #94A3B8; }
+  .totals-row .value { color: #F1F5F9; font-weight: 600; }
+
+  /* ── Footer ── */
+  .footer {
+    border-top: 1px solid #334155;
+    padding: 20px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0F172A88;
+  }
+  .footer-note {
+    font-size: 11px;
+    color: #94A3B8;
+    line-height: 1.6;
+    max-width: 400px;
+  }
+  .footer-note strong { color: #F97316; }
+  .sig-line {
+    text-align: right;
+    font-size: 11px;
+    color: #94A3B8;
+  }
+  .sig-line .sig-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #F1F5F9;
+    border-top: 1px solid #334155;
+    padding-top: 6px;
+    margin-top: 30px;
+  }
+
+  @media print {
+    body { background: white; padding: 0; }
+    .page { box-shadow: none; border: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="brand-logo">🔩</div>
+      <div class="company-name">Pawar <span>Hardware</span></div>
+      <div class="company-sub">
+        Nanded City, Pune, Maharashtra – 411041<br>
+        📞 +91 98765 43210 &nbsp;|&nbsp; ✉ pawar.hardware@gmail.com<br>
+        GST: 27AABCP1234Z1Z5
+      </div>
+    </div>
+    <div class="qt-badge">
+      <div class="qt-label">Quotation</div>
+      <div class="qt-no">QT-0003</div>
+      <div class="qt-date">Date: 22 June 2026</div>
+      <div><span class="status-badge">Converted</span></div>
+    </div>
+  </div>
+
+  <!-- Info Strip -->
+  <div class="info-strip">
+    <div class="info-card">
+      <div class="info-title">Bill To</div>
+      <div class="info-name">abcd</div>
+      <div class="info-sub">
+        📞 <a href="tel:32121123">32121123</a><br>
+        
+        
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-title">Payment Terms</div>
+      <div class="info-name">Immediate</div>
+      <div class="info-sub">
+        Valid for 7 days from issue date.<br>
+        Subject to stock availability.
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-title">GST Details</div>
+      <div class="info-name">27AABCP1234Z1Z5</div>
+      <div class="info-sub">
+        GST Rate: 18%<br>
+        All prices incl. GST
+      </div>
+    </div>
+  </div>
+
+  <!-- Items Table -->
+  <div class="table-wrap">
+    <div class="table-title">Item Details</div>
+    <table class="items">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Product / Description</th>
+          <th class="right">Qty</th>
+          <th class="right">Rate (₹)</th>
+          <th class="right">GST %</th>
+          <th class="right">Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:#94A3B8; font-size:12px;">01</td>
+          <td>
+            <div class="product-cell">pipe</div>
+          </td>
+          <td class="right">55</td>
+          <td class="right">₹150.00</td>
+          <td class="right">18%</td>
+          <td class="right" style="color:#38BDF8; font-weight:700;">
+            ₹8,250.00
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+
+    <!-- Totals -->
+    <div class="totals-section">
+      <div class="totals-box">
+        <div class="totals-row">
+          <span class="label">Subtotal</span>
+          <span class="value">₹8,250.00</span>
+        </div>
+        <div class="totals-row">
+          <span class="label">GST (18%)</span>
+          <span class="value">₹1,485.00</span>
+        </div>
+        <div class="totals-row grand">
+          <span class="label">Grand Total</span>
+          <span class="value">₹9,735.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-note">
+      <strong>Terms & Conditions:</strong><br>
+      • Prices valid for 7 days from quotation date.<br>
+      • Subject to availability of stock.<br>
+      • Payment: Cash / UPI / Bank Transfer.<br>
+      • Goods once sold will not be taken back.
+    </div>
+    <div class="sig-line">
+      For <strong style="color:#F97316;">Pawar Hardware</strong>
+      <div class="sig-name">Authorised Signatory</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
