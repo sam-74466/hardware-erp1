@@ -1,5 +1,30 @@
-.env
+# Python
 __pycache__/
 *.pyc
-.vscode/
+
+# Build
+build/
+dist/
+*.spec
+
+# Environment
+.env
 venv/
+
+# Database backup
+*.backup
+*.sql
+
+# Generated files
+*.pdf
+*.xlsx
+*.csv
+
+# PyInstaller
+pyinstaller/
+
+# Temporary
+python
+ython
+cd
+operable

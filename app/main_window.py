@@ -1,13 +1,11 @@
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
+    QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
     QLabel, QPushButton, QMessageBox, QGroupBox, QFrame,
     QScrollArea, QSizePolicy, QSpacerItem
 )
 from PySide6.QtCore import Qt, QTimer, QDateTime
 from PySide6.QtGui import QFont, QColor
-from app.settings.settings_service import SettingsService
-
-SettingsService().create_default_admin()
+from PySide6.QtGui import QIcon
 
 # ─────────────────────────────────────────────
 #  THEME  (Steel Blue + Dark Slate — Hardware feel)
@@ -191,7 +189,7 @@ def try_import(module_path: str, class_name: str):
 
 
 # ─────────────────────────────────────────────
-#  WINDOW REGISTRY  (unchanged — just add entries)
+#  WINDOW REGISTRY
 # ─────────────────────────────────────────────
 WINDOW_REGISTRY = {
     "products":         ("app.products.product_window",           "ProductWindow"),
@@ -215,6 +213,7 @@ WINDOW_REGISTRY = {
     "loyalty":          ("app.loyalty.loyalty_window",            "LoyaltyWindow"),
     "activity":         ("app.activity_logs.log_window",          "ActivityLogWindow"),
     "settings":         ("app.settings.settings_window",          "SettingsWindow"),
+    "users":            ("app.users.user_management_window",      "UserManagementWindow"),
 }
 
 # ─────────────────────────────────────────────
@@ -240,6 +239,7 @@ SIDEBAR_NAV = [
     ("SYSTEM", [
         ("⚙",  "Settings",          "settings"),
         ("📋", "Activity Logs",     "activity"),
+        ("👥", "User Management",   "users"),
     ]),
 ]
 
@@ -277,9 +277,10 @@ BUTTON_GROUPS = [
         ("fast_moving",     "🚀", "Fast Moving Items"),
         ("profit_loss",     "📊", "Profit & Loss"),
     ]),
-    ("⚙  SYSTEM", 3, [
+    ("⚙  SYSTEM", 4, [
         ("loyalty",         "🎁", "Loyalty Points"),
         ("activity",        "📋", "Activity Logs"),
+        ("users",           "👥", "User Management"),
         ("settings",        "⚙",  "Settings"),
     ]),
 ]
@@ -289,8 +290,10 @@ BUTTON_GROUPS = [
 #  STAT CARD WIDGET
 # ─────────────────────────────────────────────
 class StatCard(QWidget):
+
     def __init__(self, icon: str, label: str, value: str = "—", accent: str = TEXT_ACCENT):
         super().__init__()
+
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
         outer = QVBoxLayout(self)
@@ -349,9 +352,11 @@ def make_divider() -> QFrame:
 # ─────────────────────────────────────────────
 class MainWindow(QWidget):
 
-    def __init__(self):
+    def __init__(self, current_user=None):
         super().__init__()
+        self.current_user = current_user
         self.setWindowTitle("Pawar Hardware ERP")
+        self.setWindowIcon(QIcon("assets/app_icon.ico"))
         self.setMinimumSize(1100, 680)
         self.setStyleSheet(STYLESHEET)
         self._open_windows = {}
@@ -425,7 +430,19 @@ class MainWindow(QWidget):
 
         layout.addStretch()
 
-        # Version tag
+        # ── Logged-in user info ───────────────────────────────────────────────
+        if self.current_user:
+            role_icon = "🔑" if self.current_user.is_admin else "👤"
+            user_lbl = QLabel(
+                f"{role_icon}  {self.current_user.full_name or self.current_user.username}\n"
+                f"    {'Administrator' if self.current_user.is_admin else 'User'}"
+            )
+            user_lbl.setStyleSheet(
+                f"color: {TEXT_SUB}; font-size: 11px; "
+                f"padding: 8px 4px 4px 4px; border-top: 1px solid {SURFACE_LIGHT};"
+            )
+            layout.addWidget(user_lbl)
+
         ver = QLabel("v2.0  •  Pawar Hardware")
         ver.setStyleSheet(f"font-size: 10px; color: {TEXT_SUB};")
         ver.setAlignment(Qt.AlignCenter)
@@ -467,7 +484,6 @@ class MainWindow(QWidget):
 
         # Module button groups
         for group_title, cols, entries in BUTTON_GROUPS:
-            # Section header label
             sec_lbl = QLabel(group_title)
             sec_lbl.setObjectName("section_header")
             content_layout.addWidget(sec_lbl)
@@ -483,7 +499,6 @@ class MainWindow(QWidget):
                 row, col_idx = divmod(i, cols)
                 grid.addWidget(btn, row, col_idx)
 
-            # Fill empty cells so last row aligns
             total = len(entries)
             remainder = total % cols
             if remainder:
@@ -515,7 +530,6 @@ class MainWindow(QWidget):
         layout.addWidget(self.page_title)
         layout.addStretch()
 
-        # Date + clock
         self.clock_label = QLabel()
         self.clock_label.setObjectName("clock_label")
         layout.addWidget(self.clock_label)
@@ -529,6 +543,27 @@ class MainWindow(QWidget):
 
     # ── WINDOW OPENER ────────────────────────────────────────
     def _open(self, key: str):
+
+        # Admin-only modules
+        ADMIN_ONLY = {
+            "suppliers", "reports", "fast_moving", "profit_loss",
+            "activity", "settings", "purchase_orders", "users",
+            "supplier_ledger", "purchase_history", "expenses",
+            "bankbook", "cashbook",
+        }
+
+        if key in ADMIN_ONLY:
+            if not self.current_user or not self.current_user.is_admin:
+                QMessageBox.warning(
+                    self, "Access Denied",
+                    "⛔  This section requires Admin access.\n"
+                    "Please contact your administrator."
+                )
+                return
+
+        # pass current_user to windows that need it
+        USER_AWARE = {"users", "settings"}
+
         if key in self._open_windows:
             win = self._open_windows[key]
             if win.isVisible():
@@ -554,31 +589,31 @@ class MainWindow(QWidget):
             return
 
         try:
-            win = WindowClass()
+            if key in USER_AWARE:
+                win = WindowClass(current_user=self.current_user)
+            else:
+                win = WindowClass()
             win.show()
             self._open_windows[key] = win
         except Exception as e:
             QMessageBox.critical(self, "Error Opening Window", str(e))
 
-# ── STATS LOADER ─────────────────────────────────────────
+    # ── STATS LOADER ─────────────────────────────────────────
     def load_stats(self):
         try:
             from database.connection import SessionLocal
             from app.products.product_model import Product
             from app.customers.customer_model import Customer
-    
+
             db = SessionLocal()
-    
+
             try:
-                # Total Products
                 total_products = db.query(Product).count()
                 self.stat_products.set_value(str(total_products))
-    
-                # Total Customers
+
                 total_customers = db.query(Customer).count()
                 self.stat_customers.set_value(str(total_customers))
-    
-                # Low Stock Products
+
                 low_stock = (
                     db.query(Product)
                     .filter(
@@ -587,13 +622,12 @@ class MainWindow(QWidget):
                     .count()
                 )
                 self.stat_lowstock.set_value(str(low_stock))
-    
-                # Sales (until sales module is ready)
+
                 self.stat_sales.set_value("₹0")
-    
+
             finally:
                 db.close()
-    
+
         except Exception as e:
             print("Dashboard Stats Error:", e)
             self.stat_products.set_value("0")
